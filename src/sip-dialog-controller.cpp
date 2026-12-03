@@ -2560,6 +2560,10 @@ namespace drachtio {
                     // A re-INVITE must not outlive its dialog: late 2xx/ACK or PRACK needs the leg.
                     findAndRemoveTransactionIdForIncomingRequest(txnId);
                     m_pController->getClientController()->removeNetTransaction(txnId);
+                    // RFC 3261 15.1.2: answer requests still pending when BYE ends the dialog
+                    // with 487; destroying an unanswered irq would make sofia send 500.
+                    if (nta_incoming_status(irq) < 200)
+                        nta_incoming_treply(irq, SIP_487_REQUEST_TERMINATED, TAG_END());
                     nta_incoming_destroy(irq);
                     continue;
                 }
