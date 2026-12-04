@@ -186,9 +186,17 @@ namespace drachtio {
 		m_acceptor_tcp.async_accept( p->socket(), std::bind(&ClientController::accept_handler_tcp, shared_from_this(), new_session, std::placeholders::_1));
     }
 	void ClientController::accept_handler_tcp( client_ptr session, const boost::system::error_code& ec) {
-        DR_LOG(log_debug) << "ClientController::accept_handler_tcp - got connection" ;       
-        if(!ec) session->start() ;
-        start_accept_tcp(); 
+        DR_LOG(log_debug) << "ClientController::accept_handler_tcp - got connection" ;
+        if (!ec) {
+            // a peer that reset before we got here makes start() throw; without the catch the accept is never re-armed
+            try {
+                session->start() ;
+            } catch (const std::exception& e) {
+                DR_LOG(log_warning) << "ClientController::accept_handler_tcp - client gone before start: " << e.what() ;
+                if (m_clients.count(session)) leave(session) ;
+            }
+        }
+        start_accept_tcp();
     }
 
 	void ClientController::start_accept_tls() {
@@ -198,9 +206,17 @@ namespace drachtio {
 		m_acceptor_tls.async_accept( p->socket().lowest_layer(), std::bind(&ClientController::accept_handler_tls, shared_from_this(), new_session, std::placeholders::_1));
     }
 	void ClientController::accept_handler_tls( client_ptr session, const boost::system::error_code& ec) {
-        DR_LOG(log_debug) << "ClientController::accept_handler_tls - got connection" ;       
-        if(!ec) session->start() ;
-        start_accept_tls(); 
+        DR_LOG(log_debug) << "ClientController::accept_handler_tls - got connection" ;
+        if (!ec) {
+            // a peer that reset before we got here makes start() throw; without the catch the accept is never re-armed
+            try {
+                session->start() ;
+            } catch (const std::exception& e) {
+                DR_LOG(log_warning) << "ClientController::accept_handler_tls - client gone before start: " << e.what() ;
+                if (m_clients.count(session)) leave(session) ;
+            }
+        }
+        start_accept_tls();
     }
 
     void ClientController::makeOutboundConnection( const string& transactionId, const string& host, const string& port, const string& transport ) {
