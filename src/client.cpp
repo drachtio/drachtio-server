@@ -586,15 +586,14 @@ read_again:
     template<>
     void Client<ssl_socket_t, ssl_socket_t::lowest_layer_type>::connect_handler(const boost::system::error_code& ec, tcp::resolver::results_type::iterator endpointIterator) {
         if( !ec ) {
-            DR_LOG(log_debug) << "Client::connect_handler tls - successfully connected to " << m_sock.lowest_layer().remote_endpoint().address().to_string() << 
-                ":" << m_sock.lowest_layer().remote_endpoint().port() ;
+            DR_LOG(log_debug) << "Client::connect_handler tls - successfully connected to " << m_host << ":" << m_port ;
 
             m_controller.join( shared_from_this() ) ;
             m_sock.async_handshake(boost::asio::ssl::stream_base::client, std::bind(&BaseClient::handle_handshake, shared_from_this(), std::placeholders::_1));
         }
         else if( endpointIterator != tcp::resolver::results_type::iterator() ) {
-            DR_LOG(log_debug) << "Client::connect_handler tls - failed to connect to "  << m_sock.lowest_layer().remote_endpoint().address().to_string() << 
-                ":" << m_sock.lowest_layer().remote_endpoint().port() ;
+            // remote_endpoint() throws on a socket that failed to connect, so log the target instead
+            DR_LOG(log_debug) << "Client::connect_handler tls - failed to connect to " << m_host << ":" << m_port << ": " << ec.message() << ", trying next address" ;
             m_sock.lowest_layer().close() ;
             tcp::endpoint endpoint = *endpointIterator;
             m_sock.lowest_layer().async_connect(endpoint, std::bind(&BaseClient::connect_handler, shared_from_this(), std::placeholders::_1, ++endpointIterator));
