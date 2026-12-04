@@ -193,7 +193,6 @@ namespace drachtio {
                 session->start() ;
             } catch (const std::exception& e) {
                 DR_LOG(log_warning) << "ClientController::accept_handler_tcp - client gone before start: " << e.what() ;
-                if (m_clients.count(session)) leave(session) ;
             }
         }
         start_accept_tcp();
@@ -213,7 +212,6 @@ namespace drachtio {
                 session->start() ;
             } catch (const std::exception& e) {
                 DR_LOG(log_warning) << "ClientController::accept_handler_tls - client gone before start: " << e.what() ;
-                if (m_clients.count(session)) leave(session) ;
             }
         }
         start_accept_tls();
