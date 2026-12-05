@@ -40,6 +40,7 @@ namespace drachtio {
 #include "cdr.hpp"
 #include "sip-dialog-controller.hpp"
 #include "sip-transports.hpp"
+#include "sip-uri.hpp"
 
 namespace {
 
@@ -980,7 +981,7 @@ namespace drachtio {
                     nat = true;
                 }
                 else if(sip->sip_cseq->cs_method == sip_method_invite && !route && sip->sip_contact && 
-                    0 != strcmp(sip->sip_contact->m_url->url_host, meta.getAddress().c_str())) {
+                    0 != strcmp(drachtio::bareHost(sip->sip_contact->m_url->url_host).c_str(), drachtio::bareHost(meta.getAddress()).c_str())) {
 
                     DR_LOG(log_info) << "SipDialogController::processResponseOutsideDialog - (UAC) detected downstream client; contact ip: " << 
                         sip->sip_contact->m_url->url_host << " differs from recv address: " << meta.getAddress().c_str();
@@ -1016,10 +1017,10 @@ namespace drachtio {
                       const char* proto = tp ? tport_name(tp)->tpn_proto : NULL;
                       string routeUri;
                       if (proto && 0 == strcmp(proto, "tls")) {
-                        routeUri = "sips:" + meta.getAddress() + ":" + meta.getPort() + ";transport=tls";
+                        routeUri = drachtio::natRouteUri("sips", meta.getAddress(), meta.getPort()) + ";transport=tls";
                       }
                       else {
-                        routeUri = string((url ? url->url_scheme : "sip")) + ":" + meta.getAddress() + ":" + meta.getPort();
+                        routeUri = drachtio::natRouteUri(url ? url->url_scheme : "sip", meta.getAddress(), meta.getPort());
                       }
                       if (tp) tport_unref(tp);
                       dlg->setRouteUri(routeUri);
