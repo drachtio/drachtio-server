@@ -31,6 +31,7 @@ THE SOFTWARE.
 
 #include "sip-dialog.hpp"
 #include "controller.hpp"
+#include "sip-uri.hpp"
 
 
 namespace {
@@ -108,7 +109,7 @@ namespace drachtio {
 			}
 			else if (!theOneAndOnlyController->isNatDetectionDisabled() && sip->sip_contact && !sip->sip_record_route) {
 				const url_t* url = sip->sip_contact->m_url;
-				if (url && (0 != m_sourceAddress.compare(url->url_host) || (url->url_port && atoi(url->url_port) != m_sourcePort))) {
+				if (url && (drachtio::bareHost(m_sourceAddress) != drachtio::bareHost(url->url_host) || (url->url_port && atoi(url->url_port) != m_sourcePort))) {
 					DR_LOG(log_info) << "SipDialog::SipDialog - (UAS) detected client behind nat, using  " << m_sourceAddress << ":" << m_sourcePort << " as route for requests within this dialog";
 					nat = true;
 				}
@@ -116,11 +117,7 @@ namespace drachtio {
 
 			if (nat) {
 				url_t const * url = nta_incoming_url(irq);
-				m_routeUri = url->url_scheme;
-				m_routeUri.append(":");
-				m_routeUri.append(m_sourceAddress); 
-				m_routeUri.append(":");
-				m_routeUri.append(boost::lexical_cast<string>(m_sourcePort));
+				m_routeUri = drachtio::natRouteUri(url->url_scheme, m_sourceAddress, boost::lexical_cast<string>(m_sourcePort));
 			}
 		}
 
