@@ -72,7 +72,7 @@
       Content-Length: 0
     ]]>
   </send>
-  <recv response="500" response_txn="pending" timeout="5000"/>
+  <recv response="487" response_txn="pending" timeout="5000"/>
   <send ack_txn="pending">
     <![CDATA[
       ACK sip:[service]@[remote_ip]:[remote_port] SIP/2.0

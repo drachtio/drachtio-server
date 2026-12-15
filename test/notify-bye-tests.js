@@ -34,7 +34,7 @@ const run = (name, {unanswered = false, reinvite = false} = {}) => {
       });
       const scenario = reinvite ? 'uac-pending-reinvite-bye' :
         unanswered ? 'uac-notify-bye-timeout' : 'uac-notify-bye';
-      const expected = unanswered || reinvite ? 500 : 200;
+      const expected = unanswered ? 500 : reinvite ? 487 : 200;
       const began = Date.now();
       await execCmd(`sipp -sf ./${scenario}.xml 127.0.0.1:5090 -i 127.0.0.1 -t u1 -m 1 ` +
         `-timeout 40s -timeout_error`, {cwd: './scenarios'});
@@ -42,7 +42,7 @@ const run = (name, {unanswered = false, reinvite = false} = {}) => {
       t.ok(dialogEnded, 'BYE destroyed the dialog before the pending request completed');
       t.pass(`SIPp received BYE 200 and ${method} ${expected}`);
       if (unanswered) t.ok(Date.now() - began >= 32000, 'unanswered NOTIFY survived until the cleanup deadline');
-      if (reinvite) t.ok(Date.now() - began < 10000, 'pending re-INVITE was destroyed immediately');
+      if (reinvite) t.ok(Date.now() - began < 10000, 'pending re-INVITE was answered 487 immediately');
     } catch (err) {
       t.fail(`failed with error ${err}`);
     } finally {
@@ -55,4 +55,4 @@ const run = (name, {unanswered = false, reinvite = false} = {}) => {
 
 run('pending NOTIFY accepts the application response after BYE');
 run('unanswered NOTIFY expires after dialog teardown', {unanswered: true});
-run('pending re-INVITE is destroyed with its dialog', {reinvite: true});
+run('pending re-INVITE is answered 487 when BYE ends its dialog', {reinvite: true});
