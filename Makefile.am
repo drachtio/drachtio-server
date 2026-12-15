@@ -72,7 +72,7 @@ BUILT_SOURCES=${srcdir}/deps/sofia-sip/libsofia-sip-ua/.libs/libsofia-sip-ua.a \
 # =============================================================================
 # Run tests with: make check
 # Exit codes: 0 = all tests passed, non-zero = failure (CI/CD compatible)
-TEST_PROGS = test_header_name
+TEST_PROGS = test_header_name test_sip_uri
 
 .PHONY: check
 
@@ -85,6 +85,9 @@ check: $(TEST_PROGS)
 	exit $$exit_code
 
 test_header_name: src/test/test_header_name.cpp
+	$(CXX) $(AM_CXXFLAGS) -o $@ $<
+
+test_sip_uri: src/test/test_sip_uri.cpp src/sip-uri.hpp
 	$(CXX) $(AM_CXXFLAGS) -o $@ $<
 
 clean-local:
